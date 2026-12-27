@@ -2041,11 +2041,12 @@ new MutationObserver(()=>{if(!$('page').hidden&&moving())$('page').animate([{opa
 
 /* ---------- update button: asks the server whether a newer version has been deployed ---------- */
 let loadedTag=null;
-async function checkUpdate(){if(location.protocol!=='https:'||document.hidden||!navigator.onLine||document.getElementById('update'))return;
+async function checkUpdate(){if(location.protocol!=='https:'||!navigator.onLine||document.getElementById('update'))return;
  try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(!r.ok)return;const tag=r.headers.get('etag')||r.headers.get('last-modified');if(!tag)return;
   const t=tag.replace(/^W\/|-df|-br|-gzip|"/g,'');/* the first check also catches a phone that opened an older saved copy */
   if(loadedTag===null){loadedTag=t;if(!(Date.parse(r.headers.get('last-modified'))>Date.parse(document.lastModified)+2000))return}else if(t===loadedTag)return;
-  const b=document.createElement('button');b.id='update';b.textContent='↻ Update available. Tap to refresh';b.onclick=()=>{remember();location.reload()};document.body.append(b)}catch{}}
+  const b=document.createElement('button');b.id='update';b.textContent='↻ Update available. Tap to refresh';b.onclick=()=>{remember();location.reload()};document.body.append(b);
+  const m='A new version of PIPNEX is available. Open the app and tap Update.';beep();if(S.vibrate)navigator.vibrate?.(250);logAlert(m);toast(m);notify(m,null,'update')}catch{}}
 checkUpdate();setInterval(checkUpdate,60000);document.addEventListener('visibilitychange',checkUpdate);addEventListener('online',checkUpdate);
 
 /* ---------- session, breakout and closed-market automations ---------- */
